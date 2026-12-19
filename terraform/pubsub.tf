@@ -34,6 +34,23 @@ resource "google_pubsub_subscription" "fact_events_sub" {
       service_account_email = google_service_account.agent_sa.email
     }
   }
+
+  # Never delete the subscription for being idle
+  expiration_policy {
+    ttl = ""
+  }
+}
+
+# Keeps dead-lettered messages; a topic without a subscription drops them
+resource "google_pubsub_subscription" "fact_events_dlq_sub" {
+  name  = "fact-events-dlq-sub"
+  topic = google_pubsub_topic.fact_events_dlq.id
+
+  message_retention_duration = "604800s"
+
+  expiration_policy {
+    ttl = ""
+  }
 }
 
 # Only needed to look up the project number below, for Pub/Sub's own
